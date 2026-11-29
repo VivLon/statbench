@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "statbench"
+version = "0.1.0"
+description = "Run and grade the 60-family statistical prompt-trap benchmark, and keep a leaderboard"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.0",
+    "openai>=2.0",
+    "pandas",
+    "numpy",
+    "scipy",
+    "statsmodels",
+]
+
+[project.scripts]
+statbench = "statbench.cli:main"
+
+[tool.setuptools]
+packages = ["statbench"]
