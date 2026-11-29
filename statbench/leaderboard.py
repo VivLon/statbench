@@ -20,6 +20,7 @@ COLUMNS = [  # (header, getter)
     ("Family %", lambda s: pct(s["family_pass_rate"])),
     ("Graded", lambda s: f"{s['graded']}/{s['tasks']}"),
     ("Effort", lambda s: s.get("reasoning_setting") or ""),
+    ("Skill", lambda s: s.get("skill") or ""),
     ("Harness", lambda s: s.get("harness") or ""),
     ("Judge", lambda s: s["judge"] if isinstance(s["judge"], str) else ", ".join(s["judge"] or [])),
 ]
@@ -61,7 +62,7 @@ p {{ color:var(--muted); max-width:780px; }} .wrap {{ overflow-x:auto; border:1p
 table {{ border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }}
 th,td {{ padding:8px 12px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }}
 th {{ background:var(--head); font-weight:600; }} td:nth-child(2),th:nth-child(2) {{ text-align:left; font-weight:600; }}
-td:nth-child(n+11),th:nth-child(n+11) {{ text-align:left; color:var(--muted); }} td:nth-child(3) {{ color:var(--accent); font-weight:600; }}
+td:nth-child(n+12),th:nth-child(n+12) {{ text-align:left; color:var(--muted); }} td:nth-child(3) {{ color:var(--accent); font-weight:600; }}
 </style></head><body><main><h1>Statistical prompt-trap leaderboard</h1><p>{html.escape(NOTE)}</p>
 <div class="wrap"><table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div></main></body></html>"""
     (out_dir / "leaderboard.html").write_text(page)

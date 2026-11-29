@@ -19,13 +19,14 @@ from .bank import default_bank, load_tasks
 from .judge import grade_run, summarize
 from .leaderboard import build
 from .providers import make_provider
-from .runner import run_model
+from .runner import load_skill, run_model
 from .sandbox import Sandbox
 
 DEFAULT_JUDGE = os.environ.get("STATBENCH_JUDGE", "openai/gpt-6.2-sol")
 DEFAULT_JUDGE_EFFORT = os.environ.get("STATBENCH_JUDGE_EFFORT", "xhigh")
 HOME = Path(__file__).resolve().parents[1]  # the statbench/ project folder
 RESULTS = Path(os.environ.get("STATBENCH_RESULTS", HOME / "results"))
+SKILLS = {"audit": HOME / "skills" / "statistical-reasoning-audit" / "SKILL.md"}  # short names for --skill
 
 
 def slug(s: str) -> str:
@@ -74,12 +75,19 @@ def grade_and_rank(run_dir, tasks, bank, args, name):
 def cmd_run(args):
     bank = args.bank or default_bank()
     tasks = select(load_tasks(bank), args)
-    name = args.name or slug(args.model.split("/", 1)[1] + (f"-{args.effort}" if args.effort else ""))
+    skill = None
+    if args.skill:
+        path = SKILLS.get(args.skill, Path(args.skill))
+        if not path.exists():
+            sys.exit(f"Skill not found: {args.skill} (a SKILL.md path, or one of: {', '.join(SKILLS)})")
+        skill = load_skill(path)
+    name = args.name or slug(args.model.split("/", 1)[1] + (f"-{args.effort}" if args.effort else "")
+                             + (f"+{skill[0]}" if skill else ""))
     run_dir = RESULTS / name
     provider = make_provider(args.model, effort=args.effort, max_tokens=args.max_tokens, base_url=args.base_url)
     run_model(tasks, provider, args.model, run_dir, workers=args.workers,
               sandbox=Sandbox(args.sandbox, args.sandbox_image, args.tool_timeout), effort=args.effort,
-              max_turns=args.max_turns, max_tokens=args.max_tokens, bank=bank)
+              max_turns=args.max_turns, max_tokens=args.max_tokens, bank=bank, skill=skill)
     if args.no_grade:
         print(f"Answers saved in {run_dir / 'answers.jsonl'} (grading skipped)")
         return
@@ -143,6 +151,8 @@ def main(argv=None):
     r.add_argument("--model", required=True, help="provider/model, e.g. anthropic/claude-opus-5-5, openai/gpt-6.2-sol")
     r.add_argument("--name", default=None, help="leaderboard name (default: the model ID plus effort)")
     r.add_argument("--effort", default=None, help="reasoning effort for the model under test (default: provider default)")
+    r.add_argument("--skill", default=None,
+                   help="give the model a skill before each task: 'audit' (the statistical reasoning audit) or a SKILL.md path")
     r.add_argument("--max-tokens", type=int, default=None, help="output token cap per model call")
     r.add_argument("--base-url", default=None, help="base URL for compatible/<model>")
     r.add_argument("--max-turns", type=int, default=25, help="max model calls per task (default 25)")

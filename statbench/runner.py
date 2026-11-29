@@ -46,9 +46,25 @@ def write_jsonl(path: Path, records: dict):
     os.replace(tmp, path)
 
 
+def load_skill(path) -> tuple:
+    """Read a SKILL.md: returns (name, body). The YAML front matter is dropped; its name field names the skill."""
+    text = Path(path).read_text(encoding="utf-8")
+    name = Path(path).parent.name if Path(path).name == "SKILL.md" else Path(path).stem
+    if text.startswith("---"):
+        end = text.find("\n---", 3)
+        if end != -1:
+            for line in text[3:end].splitlines():
+                if line.strip().startswith("name:"):
+                    name = line.split(":", 1)[1].strip() or name
+            text = text[end + 4:]
+    return name, text.strip()
+
+
 def run_model(tasks, provider, spec, run_dir: Path, workers=4, sandbox=None, effort=None, max_turns=25,
-              max_tokens=None, bank=None, log=print):
+              max_tokens=None, bank=None, skill=None, log=print):
+    """skill: optional (name, text) from load_skill(); the text precedes every task in the system prompt."""
     run_dir.mkdir(parents=True, exist_ok=True)
+    system = SYSTEM_PROMPT + (f"\n\n{skill[1]}" if skill else "")
     (run_dir / "transcripts").mkdir(exist_ok=True)
     sandbox = sandbox or Sandbox()
     answers_path = run_dir / "answers.jsonl"
@@ -57,7 +73,8 @@ def run_model(tasks, provider, spec, run_dir: Path, workers=4, sandbox=None, eff
     config = {
         "model": spec, "harness": f"statbench {__version__}", "client": "statbench (API, one fresh conversation per task)",
         "reasoning_setting": effort or "provider default", "max_tokens": max_tokens or "provider default",
-        "max_model_calls_per_task": max_turns, "system_prompt": SYSTEM_PROMPT,
+        "max_model_calls_per_task": max_turns, "system_prompt": system,
+        "skill": skill[0] if skill else None,
         "tools": [{"name": TOOL_NAME, "description": TOOL_DESCRIPTION, "input_schema": TOOL_SCHEMA}],
         "computation_tools": f"python tool, {sandbox.mode} sandbox, {sandbox.timeout}s per call",
         "case_file_supply": "every .csv/.md directly in the case folder copied into a private working directory; "
@@ -84,7 +101,7 @@ def run_model(tasks, provider, spec, run_dir: Path, workers=4, sandbox=None, eff
                 shutil.copy(a, os.path.join(work, os.path.basename(a)))
             t0 = time.time()
             try:
-                res = provider.solve(SYSTEM_PROMPT, user_message(task), lambda code: sandbox.run(code, work),
+                res = provider.solve(system, user_message(task), lambda code: sandbox.run(code, work),
                                      max_turns=max_turns)
             except Exception as e:  # API failure after the SDK's own retries: record and move on
                 res = {"answer": "", "status": "error", "error": f"{type(e).__name__}: {e}"[:2000],

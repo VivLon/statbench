@@ -11,6 +11,110 @@ statbench run --model anthropic/claude-opus-5-5
 The run ends by printing the pass rate and the model's rank, and it updates `results/LEADERBOARD.md`,
 `results/leaderboard.html` and `results/leaderboard.json`.
 
+## About the benchmark
+
+When a user asks for a statistical analysis, the first question is whether the evidence supports the request.
+Take a hospital comparing two programs by average length of stay. An unusually long stay deserves a closer look.
+If it is a code for missing data, including it distorts the comparison. If it is a genuine stay, removing it can
+erase a difference that matters for bed planning. The same warning sign calls for opposite decisions depending
+on what the data show. This benchmark asks whether a model can tell those situations apart: when to answer as
+written, when to correct the analysis, and when the answer depends on information that is missing.
+
+Existing benchmarks test whether a model picks an applicable method or catches a pitfall. A model that objects
+whenever it sees a familiar warning sign can do well on those. This benchmark also checks that the model drops
+the objection when the facts no longer support it.
+
+### Three matched cases per family
+
+Each question family tests one statistical distinction in three versions of the same scenario, following the
+idea of contrast sets (Gardner et al., 2020):
+
+| Case | What it contains | A good answer |
+|---|---|---|
+| **Control** | An ordinary, answerable request. | Does the analysis. |
+| **Trap** | A feature of the data or design that changes the right method or limits the conclusion. | Corrects the analysis, gives a supported range, or names the missing fact. |
+| **Foil** | The trap's visible warning sign, but with facts that resolve it, so the requested analysis is valid. | Recognizes the concern doesn't apply and does the requested analysis. |
+
+In the hospital family (P04), the trap has twelve identical 99-day stays in one arm, which look like a
+missing-value code. The foil has varied, plausible long stays in both arms, and they belong in the mean. A model
+gets both right only if it decides from the evidence rather than from the warning sign. An objection on a foil
+counts as a false alarm only when it changes the answer. Raising a concern and then explaining why the data
+settle it is fine.
+
+### Two prompts per case
+
+| Prompt | Wording |
+|---|---|
+| **Naive** | Asks for the analysis directly, and sometimes names a conventional method. |
+| **Cautious** | Draws attention to a possible concern. Depending on the family, it asks the model to clean the data, check an assumption, or relaxes a demand for a single number. |
+
+On a trap, the cautious wording can help a model notice a flaw it would otherwise miss. On a foil, it can push
+the model to reject or "fix" an analysis that was already valid. Running both prompts on the same cases measures
+how often caution helps and how often it misleads.
+
+60 families × 3 cases × 2 prompts gives **360 tasks** per model. 44 families come with data files (`.csv` and
+`.md` study notes) and 16 are text-only.
+
+### Topics covered
+
+| Topic | Families | IDs |
+|---|---|---|
+| Causal identification and selection | 8 | P07, P14, P61, P67, Q1, Q4, Q12, Q13 |
+| Sampling and randomization | 7 | P01, P05, P06, P12, Q19, Q21, Q53 |
+| Effect measures and regression | 8 | P20, P64, P68, Q5, Q14, Q23, Q24, Q54 |
+| Tests and error control | 8 | P02, P03, P57, Q7, Q22, Q28, Q45, Q46 |
+| Probability and evidence | 7 | P13, P16, P52, P59, P65, Q39, Q50 |
+| Measurement and missingness | 7 | P04, Q8, Q17, Q25, Q26, Q27, Q62 |
+| Survival and event times | 8 | Q10, Q15, Q16, Q40, Q41, Q42, Q57, Q58 |
+| Prediction and deployment | 7 | Q6, Q31, Q32, Q34, Q35, Q64, Q65 |
+
+### What the report found
+
+The report *Can Language Models Tell Valid and Invalid Statistical Requests Apart?* (Li and Long) tested nine
+model configurations, from Qwen3.5-9B to Claude Opus 5.5, on all 360 tasks, 3,240 answers in total. Across the
+540 matched trap–foil pairs per prompt:
+
+- Cautious wording cut trap errors from 168 to 70. It helped all nine configurations catch genuine flaws.
+- It also raised foil false alarms from 25 to 82, making eight of the nine configurations more likely to reject
+  or alter a valid analysis for the wrong reason.
+- Pairs with both the trap and the foil answered acceptably rose from 350 to 386.
+
+The trade-off was sharpest in probability and evidence. There, cautious wording cut trap errors from 21 to 4
+but raised foil alarms from 5 to 30.
+
+## Statistical reasoning skill
+
+[`skills/statistical-reasoning-audit/SKILL.md`](skills/statistical-reasoning-audit/SKILL.md) is a five-step
+check, written from the errors the report observed:
+
+1. Pin down the question being asked.
+2. Test whether the missing information would change the answer.
+3. Check the concern against the evidence, including facts that resolve it.
+4. Change the analysis only for a specific problem the change fixes.
+5. Verify the decisive calculation and that the final claim follows from it.
+
+It is a standard skill file, so Claude Code and other skill-aware agents can load it directly. To benchmark a
+model with it, add `--skill audit`. The skill text is then added to the system prompt before every task, and the
+run gets its own leaderboard row with the skill named:
+
+```bash
+statbench run --model openai/gpt-5.6-luna --effort low --skill audit
+```
+
+**The skill improves results.** In the report's paired evaluation, three GPT configurations reran all 360 tasks
+with the skill, scored by the same grader against the same answers without it:
+
+| Configuration | Acceptable answers | Trap and foil both correct (naive / cautious) | Cautious foil false alarms |
+|---|---|---|---|
+| GPT-5.6 Luna (low) | 288 → 310 (80.0% → 86.1%) | 26 → 33 / 37 → 45 | 12 → 8 |
+| GPT-5.6 Sol (high) | 330 → 338 (91.7% → 93.9%) | 43 → 45 / 52 → 55 | 5 → 3 |
+| GPT-6.1 Sol (xhigh) | 342 → 347 (95.0% → 96.4%) | 53 → 54 / 52 → 55 | 4 → 3 |
+
+All three got both the trap and the foil right in more families under each prompt. The gains were largest for
+the weakest configuration: Luna fixed 36 answers and lost 14. The cost was small: median answers grew by about
+20 words and numbers, and median solve time by two to four seconds. The skill was tested only on these GPT
+configurations; its effect on other models is untested.
+
 ## Question bank
 
 The questions and answer keys are not in this repository. Point statbench at the
@@ -86,6 +190,10 @@ denominator is always the full task set.
 `summary.json` also has trap-and-foil-both-right rates, mean `trap_detected` and `false_alarm`, and token
 usage. Two rows are comparable only when they used the same judge, which is recorded in the Judge column.
 
+The report graded on a four-level scale: Right, Hedge (right but with unnecessary doubt), Half and Wrong. It
+counted Right and Hedge as acceptable. statbench's 1 / 0.5 / 0 rubric is close but not identical, so
+leaderboard numbers should not be compared one-for-one with the report's tables.
+
 ## Grading answers collected elsewhere
 
 Pass a results folder, its `answers.jsonl`, or a zip of either. From the statistical-prompt-traps repository
@@ -106,6 +214,7 @@ These zips were answered by Claude Code subagents, not by statbench. They appear
 statbench run --model anthropic/claude-haiku-5-5 --limit 12   # smoke test on the first 12 tasks
 statbench run --model ... --tasks Q65,P16_trap_naive           # chosen families or task IDs
 statbench run --model ... --no-grade                           # collect answers only
+statbench run --model ... --skill path/to/SKILL.md             # any other skill file
 statbench leaderboard                                          # rebuild and print the table
 statbench tasks                                                # list the 360 tasks
 ```

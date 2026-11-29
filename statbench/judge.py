@@ -177,6 +177,7 @@ def summarize(run_dir: Path, tasks, name=None):
         "model": cfg.get("model") or next((a.get("model") for a in answers.values()), None),
         "harness": cfg.get("harness") or cfg.get("client"),
         "reasoning_setting": cfg.get("reasoning_setting"),
+        "skill": cfg.get("skill"),
         "judge": judges[0] if len(judges) == 1 else judges,
         "tasks": n, "answered": sum(1 for t in tasks if (answers.get(t.task_id, {}).get("answer") or "").strip()),
         "graded": sum(1 for t in tasks if t.task_id in grades and "error" not in grades[t.task_id]),
