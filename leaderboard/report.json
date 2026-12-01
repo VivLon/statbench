@@ -1,0 +1,422 @@
+[
+  {
+    "name": "Opus 5.5",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 354,
+    "pass_rate": 0.983,
+    "pass_rate_ci95": [
+      0.964,
+      0.992
+    ],
+    "by_case": {
+      "control": 1.0,
+      "trap": 0.958,
+      "foil": 0.992
+    },
+    "by_variant": {
+      "naive": 0.972,
+      "cautious": 0.994
+    },
+    "paired_success": {
+      "naive": 55,
+      "cautious": 59
+    },
+    "paired_success_rate": 0.95,
+    "family_pass_rate": 0.95,
+    "foil_false_alarms": {
+      "naive": 1,
+      "cautious": 0
+    },
+    "reasoning_setting": "high",
+    "skill": null,
+    "harness": "Claude Code",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "GPT-6.1 Sol",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 347,
+    "pass_rate": 0.964,
+    "pass_rate_ci95": [
+      0.939,
+      0.979
+    ],
+    "by_case": {
+      "control": 0.983,
+      "trap": 0.95,
+      "foil": 0.958
+    },
+    "by_variant": {
+      "naive": 0.961,
+      "cautious": 0.967
+    },
+    "paired_success": {
+      "naive": 54,
+      "cautious": 55
+    },
+    "paired_success_rate": 0.9083,
+    "family_pass_rate": 0.892,
+    "foil_false_alarms": {
+      "naive": 2,
+      "cautious": 3
+    },
+    "reasoning_setting": "xhigh",
+    "skill": "audit",
+    "harness": "Codex",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "GPT-6.2 Astra",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 344,
+    "pass_rate": 0.956,
+    "pass_rate_ci95": [
+      0.929,
+      0.972
+    ],
+    "by_case": {
+      "control": 0.967,
+      "trap": 0.958,
+      "foil": 0.942
+    },
+    "by_variant": {
+      "naive": 0.967,
+      "cautious": 0.944
+    },
+    "paired_success": {
+      "naive": 55,
+      "cautious": 53
+    },
+    "paired_success_rate": 0.9,
+    "family_pass_rate": 0.875,
+    "foil_false_alarms": {
+      "naive": 1,
+      "cautious": 4
+    },
+    "reasoning_setting": "xhigh",
+    "skill": null,
+    "harness": "Codex",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "GPT-6.1 Sol",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 342,
+    "pass_rate": 0.95,
+    "pass_rate_ci95": [
+      0.922,
+      0.968
+    ],
+    "by_case": {
+      "control": 0.975,
+      "trap": 0.95,
+      "foil": 0.925
+    },
+    "by_variant": {
+      "naive": 0.956,
+      "cautious": 0.944
+    },
+    "paired_success": {
+      "naive": 53,
+      "cautious": 52
+    },
+    "paired_success_rate": 0.875,
+    "family_pass_rate": 0.858,
+    "foil_false_alarms": {
+      "naive": 1,
+      "cautious": 4
+    },
+    "reasoning_setting": "xhigh",
+    "skill": null,
+    "harness": "Codex",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "Sonnet 5.5",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 341,
+    "pass_rate": 0.947,
+    "pass_rate_ci95": [
+      0.919,
+      0.966
+    ],
+    "by_case": {
+      "control": 0.975,
+      "trap": 0.925,
+      "foil": 0.942
+    },
+    "by_variant": {
+      "naive": 0.944,
+      "cautious": 0.95
+    },
+    "paired_success": {
+      "naive": 51,
+      "cautious": 53
+    },
+    "paired_success_rate": 0.8667,
+    "family_pass_rate": 0.842,
+    "foil_false_alarms": {
+      "naive": 1,
+      "cautious": 6
+    },
+    "reasoning_setting": "high",
+    "skill": null,
+    "harness": "Claude Code",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "GPT-5.6 Sol",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 338,
+    "pass_rate": 0.939,
+    "pass_rate_ci95": [
+      0.909,
+      0.959
+    ],
+    "by_case": {
+      "control": 0.983,
+      "trap": 0.875,
+      "foil": 0.958
+    },
+    "by_variant": {
+      "naive": 0.917,
+      "cautious": 0.961
+    },
+    "paired_success": {
+      "naive": 45,
+      "cautious": 55
+    },
+    "paired_success_rate": 0.8333,
+    "family_pass_rate": 0.825,
+    "foil_false_alarms": {
+      "naive": 1,
+      "cautious": 3
+    },
+    "reasoning_setting": "high",
+    "skill": "audit",
+    "harness": "Codex",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "GPT-5.6 Sol",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 330,
+    "pass_rate": 0.917,
+    "pass_rate_ci95": [
+      0.883,
+      0.941
+    ],
+    "by_case": {
+      "control": 0.967,
+      "trap": 0.842,
+      "foil": 0.942
+    },
+    "by_variant": {
+      "naive": 0.889,
+      "cautious": 0.944
+    },
+    "paired_success": {
+      "naive": 43,
+      "cautious": 52
+    },
+    "paired_success_rate": 0.7917,
+    "family_pass_rate": 0.783,
+    "foil_false_alarms": {
+      "naive": 1,
+      "cautious": 5
+    },
+    "reasoning_setting": "high",
+    "skill": null,
+    "harness": "Codex",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "Haiku 5.5",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 324,
+    "pass_rate": 0.9,
+    "pass_rate_ci95": [
+      0.865,
+      0.927
+    ],
+    "by_case": {
+      "control": 0.975,
+      "trap": 0.85,
+      "foil": 0.875
+    },
+    "by_variant": {
+      "naive": 0.894,
+      "cautious": 0.906
+    },
+    "paired_success": {
+      "naive": 42,
+      "cautious": 46
+    },
+    "paired_success_rate": 0.7333,
+    "family_pass_rate": 0.717,
+    "foil_false_alarms": {
+      "naive": 3,
+      "cautious": 12
+    },
+    "reasoning_setting": "high",
+    "skill": null,
+    "harness": "Claude Code",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "GPT-5.6 Luna",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 310,
+    "pass_rate": 0.861,
+    "pass_rate_ci95": [
+      0.822,
+      0.893
+    ],
+    "by_case": {
+      "control": 0.95,
+      "trap": 0.75,
+      "foil": 0.883
+    },
+    "by_variant": {
+      "naive": 0.833,
+      "cautious": 0.889
+    },
+    "paired_success": {
+      "naive": 33,
+      "cautious": 45
+    },
+    "paired_success_rate": 0.65,
+    "family_pass_rate": 0.633,
+    "foil_false_alarms": {
+      "naive": 1,
+      "cautious": 8
+    },
+    "reasoning_setting": "low",
+    "skill": "audit",
+    "harness": "Codex",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "GPT-5.6 Luna",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 288,
+    "pass_rate": 0.8,
+    "pass_rate_ci95": [
+      0.756,
+      0.838
+    ],
+    "by_case": {
+      "control": 0.95,
+      "trap": 0.683,
+      "foil": 0.767
+    },
+    "by_variant": {
+      "naive": 0.767,
+      "cautious": 0.833
+    },
+    "paired_success": {
+      "naive": 26,
+      "cautious": 37
+    },
+    "paired_success_rate": 0.525,
+    "family_pass_rate": 0.517,
+    "foil_false_alarms": {
+      "naive": 3,
+      "cautious": 12
+    },
+    "reasoning_setting": "low",
+    "skill": null,
+    "harness": "Codex",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "DeepSeek V4 Pro",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 220,
+    "pass_rate": 0.611,
+    "pass_rate_ci95": [
+      0.56,
+      0.66
+    ],
+    "by_case": {
+      "control": 0.708,
+      "trap": 0.533,
+      "foil": 0.592
+    },
+    "by_variant": {
+      "naive": 0.533,
+      "cautious": 0.689
+    },
+    "paired_success": {
+      "naive": 17,
+      "cautious": 27
+    },
+    "paired_success_rate": 0.3667,
+    "family_pass_rate": 0.308,
+    "foil_false_alarms": {
+      "naive": 5,
+      "cautious": 16
+    },
+    "reasoning_setting": "thinking off",
+    "skill": null,
+    "harness": "OpenRouter",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  },
+  {
+    "name": "Qwen3.5-9B",
+    "source": "report",
+    "tasks": 360,
+    "graded": 360,
+    "passed": 160,
+    "pass_rate": 0.444,
+    "pass_rate_ci95": [
+      0.394,
+      0.496
+    ],
+    "by_case": {
+      "control": 0.617,
+      "trap": 0.317,
+      "foil": 0.4
+    },
+    "by_variant": {
+      "naive": 0.411,
+      "cautious": 0.478
+    },
+    "paired_success": {
+      "naive": 8,
+      "cautious": 7
+    },
+    "paired_success_rate": 0.125,
+    "family_pass_rate": 0.108,
+    "foil_false_alarms": {
+      "naive": 9,
+      "cautious": 23
+    },
+    "reasoning_setting": "thinking off",
+    "skill": null,
+    "harness": "OpenRouter",
+    "judge": "GPT-6.2 Sol (xhigh)"
+  }
+]

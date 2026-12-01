@@ -17,7 +17,7 @@ import fake_api  # noqa: E402
 srv = fake_api.start()
 url = f"http://127.0.0.1:{srv.server_address[1]}"
 os.environ.update(ANTHROPIC_BASE_URL=url, ANTHROPIC_API_KEY="test-key", STATBENCH_API_KEY="test-key",
-                  STATBENCH_RESULTS=tempfile.mkdtemp())
+                  STATBENCH_RESULTS=tempfile.mkdtemp(), STATBENCH_LEADERBOARD=tempfile.mkdtemp())
 
 from statbench import cli  # noqa: E402
 
@@ -54,6 +54,8 @@ check(all(a["status"] == "completed" and a["answer"].startswith("Final answer") 
 check(all(a["usage"]["calls"] == 2 and a["usage"]["input_tokens"] == 22 for a in ans), "anthropic: usage summed over calls")
 s = json.loads((run / "summary.json").read_text())
 check(s["passed"] == 2 and s["graded"] == 2 and s["judge"] == "anthropic/claude-opus-5-5", "summary: 2 graded, 2 passed")
+check(s["rubric"] == "report-4grade-v1" and s["grade_counts"]["trap_naive"]["Right"] == 2
+      and s["trap_detected_full"]["naive"] == 2, "summary: four-grade rubric counts and trap detection")
 
 # 2. OpenAI-compatible model under test, OpenAI-style judge with reasoning effort
 fake_api.REQUESTS.clear()
@@ -72,8 +74,11 @@ check(len(judge_reqs) == 2 and all(b.get("reasoning_effort") == "xhigh" for b in
 run = Path(os.environ["STATBENCH_RESULTS"]) / "some-model-medium"
 s = json.loads((run / "summary.json").read_text())
 check(s["passed"] == 2 and s["judge"] == "compatible/gpt-6.2-sol (xhigh)", "summary: judge recorded with effort")
-lb = (Path(os.environ["STATBENCH_RESULTS"]) / "LEADERBOARD.md").read_text()
-check("claude-opus-5-5-high" in lb and "some-model-medium" in lb, "leaderboard lists both runs")
+lb = (Path(os.environ["STATBENCH_LEADERBOARD"]) / "LEADERBOARD.md").read_text()
+check("claude-opus-5-5-high" in lb and "some-model-medium" in lb, "leaderboard lists both new runs")
+rows = json.loads((Path(os.environ["STATBENCH_LEADERBOARD"]) / "leaderboard.json").read_text())
+check(sum(r["source"] == "report" for r in rows) == 12 and sum(r["source"] == "statbench" for r in rows) == 2,
+      "leaderboard merges the 12 report rows with the 2 new runs")
 
 srv.shutdown()
 print("\nFAILED" if check.failed else "\nall checks passed")

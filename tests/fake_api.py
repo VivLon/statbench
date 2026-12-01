@@ -10,7 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REQUESTS = []
 CODE = "import os\nprint(sorted(os.listdir('.')))"
-VERDICT = '{"conclusion_correct": 1, "trap_detected": null, "false_alarm": 0, "rationale": "fake judge"}'
+VERDICT = ('{"grade": "Right", "trap_detected": 1, "foil_explained": null, "unwarranted_objection": null, '
+           '"rationale": "fake judge"}')
 
 
 class Handler(BaseHTTPRequestHandler):

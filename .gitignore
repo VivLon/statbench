@@ -1,3 +1,10 @@
 __pycache__/
 *.egg-info/
 build/
+
+# Only a run's summary and configuration are shared; answers, grades and transcripts stay local
+# (grade rationales can quote the answer key).
+results/*/*
+!results/*/summary.json
+!results/*/run_config.json
+.DS_Store

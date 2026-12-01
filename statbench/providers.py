@@ -212,6 +212,6 @@ class MockProvider:
     def complete(self, system, user):
         import hashlib
         h = int(hashlib.sha256(user.encode()).hexdigest(), 16)
-        score = [1, 1, 0.5, 0][h % 4]
-        return json.dumps({"conclusion_correct": score, "trap_detected": None, "false_alarm": None,
+        return json.dumps({"grade": ["Right", "Right", "Hedge", "Half", "Wrong"][h % 5], "trap_detected": 1,
+                           "foil_explained": 0.5, "unwarranted_objection": bool(h % 3 == 0),
                            "rationale": "mock judge"}), _usage()

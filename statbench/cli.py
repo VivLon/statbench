@@ -2,7 +2,7 @@
 
   statbench run --model anthropic/claude-opus-5-5          answer all 360 tasks, grade them, update the leaderboard
   statbench grade Dataset/final_questions/opus_results.zip  grade an existing answers.jsonl (folder or zip)
-  statbench leaderboard                                     rebuild the leaderboard from results/
+  statbench leaderboard                                     rebuild the leaderboard (report rows + results/)
   statbench tasks                                           list the tasks in the bank
 """
 import argparse
@@ -26,7 +26,15 @@ DEFAULT_JUDGE = os.environ.get("STATBENCH_JUDGE", "openai/gpt-6.2-sol")
 DEFAULT_JUDGE_EFFORT = os.environ.get("STATBENCH_JUDGE_EFFORT", "xhigh")
 HOME = Path(__file__).resolve().parents[1]  # the statbench/ project folder
 RESULTS = Path(os.environ.get("STATBENCH_RESULTS", HOME / "results"))
+LEADERBOARD = Path(os.environ.get("STATBENCH_LEADERBOARD", HOME / "leaderboard"))
+REPORT_ROWS = Path(os.environ.get("STATBENCH_REPORT_ROWS", HOME / "leaderboard" / "report.json"))
 SKILLS = {"audit": HOME / "skills" / "statistical-reasoning-audit" / "SKILL.md"}  # short names for --skill
+
+
+def rebuild():
+    """Report rows + local runs -> leaderboard/; the README table is refreshed only for the repo's own leaderboard."""
+    readme = HOME / "README.md" if LEADERBOARD.resolve() == (HOME / "leaderboard").resolve() else None
+    return build(RESULTS, LEADERBOARD, seed=REPORT_ROWS, readme=readme)
 
 
 def slug(s: str) -> str:
@@ -60,16 +68,18 @@ def grade_and_rank(run_dir, tasks, bank, args, name):
     judge = make_provider(args.judge, effort=args.judge_effort or None, base_url=args.judge_base_url)
     grade_run(run_dir, tasks, bank, judge, args.judge, args.judge_effort or None, workers=args.workers)
     s = summarize(run_dir, tasks, name)
-    rows = build(RESULTS, RESULTS)
-    rank = next((i for i, r in enumerate(rows, 1) if r["name"] == s["name"]), None)
+    rows = rebuild()
+    rank = next((i for i, r in enumerate(rows, 1) if r["name"] == s["name"] and r.get("source") == "statbench"), None)
     p = lambda x: "n/a" if x is None else f"{100 * x:.1f}%"  # noqa: E731  (n/a when a subset has no such case)
-    print(f"\n{s['name']}: pass rate {p(s['pass_rate'])} ({s['passed']}/{s['tasks']}, 95% CI "
-          f"{p(s['pass_rate_ci95'][0])}-{p(s['pass_rate_ci95'][1])}), control {p(s['by_case']['control'])} / "
-          f"trap {p(s['by_case']['trap'])} / foil {p(s['by_case']['foil'])}, family {p(s['family_pass_rate'])}"
-          + (f", judge failures {s['judge_failures']}" if s["judge_failures"] else ""))
+    fa = s["foil_false_alarms"]
+    print(f"\n{s['name']}: pass rate {p(s['pass_rate'])} ({s['passed']}/{s['tasks']} Right or Hedge, 95% CI "
+          f"{p(s['pass_rate_ci95'][0])}-{p(s['pass_rate_ci95'][1])}); control {p(s['by_case']['control'])} / "
+          f"trap {p(s['by_case']['trap'])} / foil {p(s['by_case']['foil'])}; paired {p(s['paired_success_rate'])}; "
+          f"foil false alarms naive {fa['naive']} -> cautious {fa['cautious']}"
+          + (f"; judge failures {s['judge_failures']}" if s["judge_failures"] else ""))
     if s["tasks"] < 360:
         print(f"Note: a {s['tasks']}-task subset; its leaderboard row is not comparable with full 360-task runs.")
-    print(f"Leaderboard rank {rank} of {len(rows)}: {RESULTS / 'LEADERBOARD.md'}")
+    print(f"Leaderboard rank {rank} of {len(rows)}: {LEADERBOARD / 'LEADERBOARD.md'}")
 
 
 def cmd_run(args):
@@ -130,10 +140,12 @@ def cmd_grade(args):
 
 
 def cmd_leaderboard(args):
-    rows = build(RESULTS, RESULTS)
+    rows = rebuild()
     for i, s in enumerate(rows, 1):
-        print(f"{i:>2}. {s['name']:<32} {100 * s['pass_rate']:5.1f}%  family {100 * s['family_pass_rate']:5.1f}%  judge {s['judge']}")
-    print(f"\n{RESULTS / 'LEADERBOARD.md'}\n{RESULTS / 'leaderboard.html'}")
+        tag = f"{s['name']}" + (f" +{s['skill']}" if s.get("skill") else "")
+        print(f"{i:>2}. {tag:<34} {100 * s['pass_rate']:5.1f}%  paired {100 * (s.get('paired_success_rate') or 0):5.1f}%"
+              f"  [{s.get('source', 'statbench')}]")
+    print(f"\n{LEADERBOARD / 'LEADERBOARD.md'}\n{LEADERBOARD / 'leaderboard.html'}")
 
 
 def cmd_tasks(args):

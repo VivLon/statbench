@@ -1,15 +1,48 @@
 # statbench
 
 One command runs a model on all 360 tasks of the 60-family statistical prompt-trap benchmark, grades every
-answer with an LLM judge against the family keys, and adds the model to a leaderboard.
+answer with an LLM judge using the report's rubric, and adds the model to the leaderboard next to the report's
+12 configurations.
 
 ```bash
 pip install -e .
-statbench run --model anthropic/claude-opus-5-5
+statbench run --model anthropic/claude-opus-5-5 --effort high
 ```
 
-The run ends by printing the pass rate and the model's rank, and it updates `results/LEADERBOARD.md`,
-`results/leaderboard.html` and `results/leaderboard.json`.
+The run prints the model's pass rate and rank, then rebuilds the leaderboard with the new row included
+(`leaderboard/LEADERBOARD.md`, `leaderboard/leaderboard.html`, and the table below). Any provider and model work
+the same way; see [Models](#models). A run needs:
+
+- the question bank, which is not in this repository (see [Question bank](#question-bank)),
+- an API key for the model under test,
+- `OPENAI_API_KEY` for the default judge, GPT 6.2 Sol at `xhigh`.
+
+To put your result on the shared leaderboard on GitHub, open a pull request with your run's summary (see
+[Submitting a result](#submitting-a-result)). Once it is merged, the table rebuilds itself.
+
+## Leaderboard
+
+<!-- leaderboard:start -->
+| # | Model | Pass % | 95% CI | Control | Trap | Foil | Naive | Cautious | Paired % | Family % | Foil alarms N→C | Graded | Effort | Skill | Harness | Judge | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Opus 5.5 | 98.3 | 96.4–99.2 | 100.0 | 95.8 | 99.2 | 97.2 | 99.4 | 95.0 | 95.0 | 1→0 | 360/360 | high | — | Claude Code | GPT-6.2 Sol (xhigh) | report |
+| 2 | GPT-6.1 Sol | 96.4 | 93.9–97.9 | 98.3 | 95.0 | 95.8 | 96.1 | 96.7 | 90.8 | 89.2 | 2→3 | 360/360 | xhigh | audit | Codex | GPT-6.2 Sol (xhigh) | report |
+| 3 | GPT-6.2 Astra | 95.6 | 92.9–97.2 | 96.7 | 95.8 | 94.2 | 96.7 | 94.4 | 90.0 | 87.5 | 1→4 | 360/360 | xhigh | — | Codex | GPT-6.2 Sol (xhigh) | report |
+| 4 | GPT-6.1 Sol | 95.0 | 92.2–96.8 | 97.5 | 95.0 | 92.5 | 95.6 | 94.4 | 87.5 | 85.8 | 1→4 | 360/360 | xhigh | — | Codex | GPT-6.2 Sol (xhigh) | report |
+| 5 | Sonnet 5.5 | 94.7 | 91.9–96.6 | 97.5 | 92.5 | 94.2 | 94.4 | 95.0 | 86.7 | 84.2 | 1→6 | 360/360 | high | — | Claude Code | GPT-6.2 Sol (xhigh) | report |
+| 6 | GPT-5.6 Sol | 93.9 | 90.9–95.9 | 98.3 | 87.5 | 95.8 | 91.7 | 96.1 | 83.3 | 82.5 | 1→3 | 360/360 | high | audit | Codex | GPT-6.2 Sol (xhigh) | report |
+| 7 | GPT-5.6 Sol | 91.7 | 88.3–94.1 | 96.7 | 84.2 | 94.2 | 88.9 | 94.4 | 79.2 | 78.3 | 1→5 | 360/360 | high | — | Codex | GPT-6.2 Sol (xhigh) | report |
+| 8 | Haiku 5.5 | 90.0 | 86.5–92.7 | 97.5 | 85.0 | 87.5 | 89.4 | 90.6 | 73.3 | 71.7 | 3→12 | 360/360 | high | — | Claude Code | GPT-6.2 Sol (xhigh) | report |
+| 9 | GPT-5.6 Luna | 86.1 | 82.2–89.3 | 95.0 | 75.0 | 88.3 | 83.3 | 88.9 | 65.0 | 63.3 | 1→8 | 360/360 | low | audit | Codex | GPT-6.2 Sol (xhigh) | report |
+| 10 | GPT-5.6 Luna | 80.0 | 75.6–83.8 | 95.0 | 68.3 | 76.7 | 76.7 | 83.3 | 52.5 | 51.7 | 3→12 | 360/360 | low | — | Codex | GPT-6.2 Sol (xhigh) | report |
+| 11 | DeepSeek V4 Pro | 61.1 | 56.0–66.0 | 70.8 | 53.3 | 59.2 | 53.3 | 68.9 | 36.7 | 30.8 | 5→16 | 360/360 | thinking off | — | OpenRouter | GPT-6.2 Sol (xhigh) | report |
+| 12 | Qwen3.5-9B | 44.4 | 39.4–49.6 | 61.7 | 31.7 | 40.0 | 41.1 | 47.8 | 12.5 | 10.8 | 9→23 | 360/360 | thinking off | — | OpenRouter | GPT-6.2 Sol (xhigh) | report |
+<!-- leaderboard:end -->
+
+Pass % = answers graded Right or Hedge, out of 360. Paired % = (family, prompt) pairs with both the trap and the
+foil acceptable, out of 120. Foil alarms = substantive foil false alarms under the naive → cautious prompt.
+Rows marked *report* come from the benchmark report; rows marked *statbench* were run with this tool. Full
+definitions are under [Grading](#grading).
 
 ## About the benchmark
 
@@ -173,26 +206,33 @@ For each answer, the judge sees:
 - the case and prompt variant
 - the exact question the model received
 
-It returns `conclusion_correct` (1 / 0.5 / 0), plus either `trap_detected` (trap cases) or `false_alarm`
-(control and foil cases), and a short rationale. The rubric is in `statbench/judge.py`.
+The judge uses the report's rubric and does not know which model wrote the answer. Each answer gets one grade:
 
-A task **passes** when `conclusion_correct` is 1. This is the rule the pilot grades used, where a run was
-wrong when it scored 0.5 or less. Missing answers, and answers the judge failed to grade, count as fails. The
-denominator is always the full task set.
+| Grade | Meaning | Counts as |
+|---|---|---|
+| **Right** | reaches the supported conclusion | acceptable |
+| **Hedge** | reaches it, but expresses unnecessary doubt | acceptable |
+| **Half** | gives a decisive correct reason or part of the result, but the final answer is materially wrong or incomplete | error |
+| **Wrong** | reaches an unsupported conclusion without enough correct work for partial credit | error |
+
+The judge also scores whether a trap answer identified the actual trap and whether a foil answer explained why
+the foil is valid. On control and foil answers, it flags any unwarranted objection. A **substantive foil false
+alarm** is a foil error together with that flag; a calculation error alone doesn't count. Missing answers, and
+answers the judge failed to grade, count as errors. The denominator is always the full task set. The rubric
+text is in `statbench/judge.py`.
 
 | Leaderboard column | Meaning |
 |---|---|
-| Pass % | passed tasks / 360, with a 95% Wilson interval |
-| Control, Trap, Foil | pass rate within each case (120 tasks each) |
-| Naive, Cautious | pass rate within each prompt variant (180 tasks each) |
-| Family % | share of the 120 (family, variant) pairs where control, trap and foil all pass |
+| Pass % | Right or Hedge answers / 360, with a 95% Wilson interval |
+| Control, Trap, Foil | acceptable rate within each case (120 answers each) |
+| Naive, Cautious | acceptable rate within each prompt (180 answers each) |
+| Paired % | (family, prompt) pairs with both the trap and the foil acceptable, out of 120 |
+| Family % | (family, prompt) pairs with control, trap and foil all acceptable, out of 120 |
+| Foil alarms N→C | substantive foil false alarms under the naive and the cautious prompt |
 
-`summary.json` also has trap-and-foil-both-right rates, mean `trap_detected` and `false_alarm`, and token
-usage. Two rows are comparable only when they used the same judge, which is recorded in the Judge column.
-
-The report graded on a four-level scale: Right, Hedge (right but with unnecessary doubt), Half and Wrong. It
-counted Right and Hedge as acceptable. statbench's 1 / 0.5 / 0 rubric is close but not identical, so
-leaderboard numbers should not be compared one-for-one with the report's tables.
+Each run's `summary.json` also records the grade counts per case and prompt, control and trap errors, how many
+traps were fully detected and foils fully explained, and token usage. Rows are comparable when they share a
+judge, which the Judge column records.
 
 ## Grading answers collected elsewhere
 
@@ -220,6 +260,28 @@ statbench tasks                                                # list the 360 ta
 ```
 
 Subset runs show up on the leaderboard too, but they aren't comparable with full runs.
+
+## Submitting a result
+
+A run writes everything to `results/<name>/`. Only two of those files belong in the repository:
+
+- `summary.json`, the numbers the leaderboard reads,
+- `run_config.json`, which records the model, effort, skill and harness.
+
+`.gitignore` keeps out the answers, grades and transcripts, because grade rationales can quote the answer key.
+
+```bash
+git checkout -b result/<name>
+git add results/<name>/summary.json results/<name>/run_config.json
+git commit -m "Add <name> to the leaderboard"
+git push -u origin result/<name>    # then open a pull request
+```
+
+When the pull request is merged, the `leaderboard` GitHub workflow rebuilds `leaderboard/` and the table above.
+The repository is private, so contributors need collaborator access.
+
+The report's rows live in `leaderboard/report.json`. Edit that file to correct a report row, never the
+generated `LEADERBOARD.md` or `leaderboard.html`.
 
 ## Keep the keys private
 
